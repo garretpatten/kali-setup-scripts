@@ -13,8 +13,7 @@ commit, or bump `src/dotfiles` from this repo** unless the user explicitly asks.
 Consume it read-only via `link_dotfiles_xdg_config_dirs` in `config/dotfiles.sh`
 (symlinks each `src/dotfiles/config/<app>/` under `~/.config/`, including `pip/` and
 `uv/`) and targeted file copies (`home/.npmrc` and `home/.cargo/config.toml` per
-file — never symlink the whole `.cargo` tree). Do not provision
-`system/apt-cooldown/`; Kali has no official snapshot archive.
+file — never symlink the whole `.cargo` tree).
 `run-config.sh` and `master.sh` initialize/update submodules before running config.
 
 ## Repository standards

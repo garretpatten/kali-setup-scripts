@@ -141,10 +141,8 @@ The npm, pip, uv, and cargo copies install 7-day package supply-chain cooldowns
 (`min-release-age=7`, `uploaded-prior-to = P7D`, `exclude-newer = "7 days"`, and
 `registry.global-min-publish-age = "7 days"`). `validate-config` and
 `validate-config-only` assert those files are present and contain the cooldown
-settings. Kali publishes no official snapshot archive, so the apt cooldown kit in
-`src/dotfiles/system/apt-cooldown/` is **not** provisioned here. Review
-`apt list --upgradable` before upgrades, hold critical packages with
-`apt-mark hold`, and rely on the npm/pip/uv/cargo cooldowns for the main
+settings. Review `apt list --upgradable` before upgrades and hold critical
+packages with `apt-mark hold`; the npm/pip/uv/cargo cooldowns cover the main
 supply-chain exposure on this box.
 
 See [AGENTS.md](AGENTS.md) for contributor conventions, ShellCheck, and CI details.
