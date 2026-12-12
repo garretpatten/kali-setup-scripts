@@ -13,7 +13,7 @@ repos are used wherever possible, while Kali-specific security tooling is kept.
 npm run all             # install + config
 npm run install:cli     # CLI-only install
 npm run install:all     # full install (CLI + desktop/native)
-npm run config          # config only (ensures submodules are up to date)
+npm run config          # config only (ensures the dotfiles clone exists)
 ```
 
 Direct bash equivalents (from `src/scripts/`):
@@ -94,6 +94,8 @@ not enough.
 Node.js (NodeSource), nvm, Docker CE + Compose, rustup, Solargraph gem, Semgrep,
 Vue CLI, Cursor Agent CLI.
 
+**`~/Projects`**: `dev/projects.sh` clones every non-archived `garretpatten` repository (including `dotfiles`) by delegating to `git-scripts/clone-all.sh` from [system-scripts](https://github.com/garretpatten/system-scripts) (bootstrapped on demand); export `GITHUB_TOKEN` to include private repositories.
+
 GitHub-release binaries (not in Kali/Debian repos): lazydocker (`dev/lazydocker.sh`),
 yazi (`dev/yazi.sh`), and Ghostty (`shell/ghostty.sh`, mkasberg amd64 .deb). lazygit
 and fastfetch come from Kali's own repositories via `base.packages`/`shell.packages`.
@@ -128,16 +130,21 @@ These are **not** provisioned by this repo (remove from old notes or other dotfi
 
 ## Configuration (`src/scripts/config/`)
 
-Symlinks and settings from `src/dotfiles` (submodule, read-only): `config/dotfiles.sh`
-symlinks each `config/<app>/` tree under `~/.config/` (including `zsh/` for OS-specific
-shell snippets, plus `pip/` and `uv/` cooldown configs); copies `home/.npmrc`,
-`home/.cargo/config.toml` (per file — never the whole `.cargo` tree, because rustup
-owns `~/.cargo/bin`, `env`, and the registry), shell home files, and VS Code settings.
+Symlinks and settings from the standalone dotfiles clone at `~/Projects/dotfiles`
+(read-only; cloned on demand by `ensure_dotfiles_clone`): `config/dotfiles.sh` symlinks each
+`config/<app>/` tree under `~/.config/` (including `zsh/` for OS-specific shell snippets,
+plus `pip/` and `uv/` cooldown configs) except the `opencode` and `ghostty` hybrids (real
+directories with per-entry links and a generated Ghostty entry that includes `base.conf` +
+`linux.conf`); symlinks `.zshrc`, `.zshenv`, `.vimrc`, `.npmrc`, and
+`.cargo/config.toml` into the clone (per file — never the whole `.cargo` tree, because
+rustup owns `~/.cargo/bin`, `env`, and the registry; an existing file is backed up as
+`<file>.dotfiles-bak-<timestamp>`); copies `.bashrc` and VS Code settings if missing; and backs up a
+stale `~/.tmux.conf` shim so tmux reads `~/.config/tmux/tmux.conf`.
 Covers Neovim, btop, fastfetch, Kitty/Alacritty/Ghostty, Git, GNOME gsettings
 (skipped in CI without a GNOME session), UFW defaults and rules (LocalSend, Docker DNS,
 ufw-docker), home directory layout.
 
-The npm, pip, uv, and cargo copies install 7-day package supply-chain cooldowns
+The npm, pip, uv, and cargo configs install 7-day package supply-chain cooldowns
 (`min-release-age=7`, `uploaded-prior-to = P7D`, `exclude-newer = "7 days"`, and
 `registry.global-min-publish-age = "7 days"`). `validate-config` and
 `validate-config-only` assert those files are present and contain the cooldown
